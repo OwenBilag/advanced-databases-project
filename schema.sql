@@ -28,3 +28,56 @@ CREATE TABLE library(
     foreign key (user_id) references users(id) ON DELETE CASCADE,
     foreign key (game_id) references game(id)
 )
+
+CREATE TABLE wishlist {
+    user_id bigint unsigned not null
+    game_id bigint unsigned not null
+
+    primary key (user_id, game_id),
+    foreign key (user_id) references users(id) ON DELETE CASCADE,
+    foreign key (game_id) references game(id) ON DELETE CASCADE
+}
+
+CREATE TABLE reviews {
+    id bigint primary key auto_increment not null,
+    user_id bigint unsigned not null,
+    game_id bigint unsigned not null,
+    comment VARCHAR(255) not null,
+    reccomend ennum('liked', 'disliked') not null, default: 'liked'
+
+    CONSTRAINT user_game UNQIUE (user_id, game_id)
+    foreign key (user_id) references users(id) ON DELETE CASCADE,
+    foreign key (game_id) references game(id) ON DELETE CASCADE
+}
+
+Table reccomend_review {
+    user_id bigint unsigned not null,
+    review_id bigint unsigned not null,
+    reccomend ennum('yes', 'no') not null, default: 'yes'
+
+    CONSTRAINT user_review UNQIUE (user_id, review_id),
+    primary key (user_id, review_id),
+    foreign key (user_id) references users(id) ON DELETE CASCADE,
+    foreign key (review_id) references review(id) ON DELETE CASCADE
+}
+
+Table friend_list {
+    user_id bigint unsigned not null,
+    user2_id bigint unsigned not null
+
+    CONSTRAINT user_review UNQIUE (user_id, user2_id),
+    primary key (user_id, user2_id),
+    foreign key (user_id) references users(id) ON DELETE CASCADE,
+    foreign key (user2_id) references users(id) ON DELETE CASCADE
+}
+
+Table friend_request {
+    user_id bigint [not null]
+    friend_id bigint [not null]
+    request enum('active' , 'accepted','rejected') [not null]
+
+    CONSTRAINT user_review UNQIUE (user_id, friend_id),
+    primary key (user_id, friend_id),
+    foreign key (user_id) references users(id) ON DELETE CASCADE,
+    foreign key (friend_id) references users(id) ON DELETE CASCADE
+}
