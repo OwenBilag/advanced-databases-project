@@ -5,8 +5,10 @@
 -- You are NOT required to add the schema for the tables provided to you in the
 -- starting database.
 
+
+
 CREATE TABLE users(
-    id bigint unsigned primary key auto_increment not null,
+    id bigint unsigned auto_increment primary key not null,
     full_name varchar(255) not null,
     email varchar(255) not null unique,
     password varchar(100) not null,
@@ -14,7 +16,7 @@ CREATE TABLE users(
     profile_picture varchar(500) default 'pictures/default.png',
     join_date datetime not null default CURRENT_TIMESTAMP,
     steam_wallet bigint unsigned not null default 0
-)
+);
 
 CREATE TABLE library(
     user_id bigint unsigned not null,
@@ -27,57 +29,57 @@ CREATE TABLE library(
     primary key (user_id, game_id),
     foreign key (user_id) references users(id) ON DELETE CASCADE,
     foreign key (game_id) references game(id)
-)
+);
 
-CREATE TABLE wishlist {
-    user_id bigint unsigned not null
-    game_id bigint unsigned not null
+CREATE TABLE wishlist (
+    user_id bigint unsigned not null,
+    game_id bigint unsigned not null,
 
     primary key (user_id, game_id),
     foreign key (user_id) references users(id) ON DELETE CASCADE,
     foreign key (game_id) references game(id) ON DELETE CASCADE
-}
+);
 
-CREATE TABLE reviews {
-    id bigint primary key auto_increment not null,
+CREATE TABLE reviews (
+    id bigint unsigned auto_increment primary key not null,
     user_id bigint unsigned not null,
     game_id bigint unsigned not null,
     comment VARCHAR(255) not null,
-    reccomend ennum('liked', 'disliked') not null, default: 'liked'
+    reccomend enum('liked', 'disliked') not null default 'liked',
 
-    CONSTRAINT user_game UNQIUE (user_id, game_id)
+    CONSTRAINT user_game unique (user_id, game_id),
     foreign key (user_id) references users(id) ON DELETE CASCADE,
     foreign key (game_id) references game(id) ON DELETE CASCADE
-}
+);
 
-Table reccomend_review {
+CREATE TABLE reccomend_review (
     user_id bigint unsigned not null,
     review_id bigint unsigned not null,
-    reccomend ennum('yes', 'no') not null, default: 'yes'
+    reccomend enum('yes', 'no') not null default 'yes',
 
-    CONSTRAINT user_review UNQIUE (user_id, review_id),
+    CONSTRAINT user_review unique (user_id, review_id),
     primary key (user_id, review_id),
     foreign key (user_id) references users(id) ON DELETE CASCADE,
-    foreign key (review_id) references review(id) ON DELETE CASCADE
-}
+    foreign key (review_id) references reviews(id) ON DELETE CASCADE
+);
 
-Table friend_list {
+CREATE TABLE friend_list (
     user_id bigint unsigned not null,
-    user2_id bigint unsigned not null
+    user2_id bigint unsigned not null,
 
-    CONSTRAINT user_review UNQIUE (user_id, user2_id),
+    CONSTRAINT user_review unique (user_id, user2_id),
     primary key (user_id, user2_id),
     foreign key (user_id) references users(id) ON DELETE CASCADE,
     foreign key (user2_id) references users(id) ON DELETE CASCADE
-}
+);
 
-Table friend_request {
-    user_id bigint [not null]
-    friend_id bigint [not null]
-    request enum('active' , 'accepted','rejected') [not null]
+CREATE TABLE friend_request (
+    user_id bigint unsigned not null,
+    friend_id bigint unsigned not null,
+    request enum('active' , 'accepted','rejected') not null,
 
-    CONSTRAINT user_review UNQIUE (user_id, friend_id),
+    CONSTRAINT user_review unique (user_id, friend_id),
     primary key (user_id, friend_id),
     foreign key (user_id) references users(id) ON DELETE CASCADE,
     foreign key (friend_id) references users(id) ON DELETE CASCADE
-}
+);
