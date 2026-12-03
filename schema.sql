@@ -15,7 +15,7 @@ CREATE TABLE users(
     bio varchar(255) null,
     profile_picture varchar(500) default 'pictures/default.png',
     join_date datetime not null default CURRENT_TIMESTAMP,
-    steam_wallet bigint unsigned not null default 0
+    steam_wallet decimal(6,2) unsigned not null default 0
 );
 
 CREATE TABLE library(
