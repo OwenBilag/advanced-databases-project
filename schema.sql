@@ -26,6 +26,7 @@ CREATE TABLE library(
     start_played datetime not null default current_timestamp,
     stop_played datetime not null default current_timestamp,
 
+    CONSTRAINT user_game unique (user_id, game_id),
     primary key (user_id, game_id),
     foreign key (user_id) references users(id) ON DELETE CASCADE,
     foreign key (game_id) references game(id)
@@ -35,6 +36,7 @@ CREATE TABLE wishlist (
     user_id bigint unsigned not null,
     game_id bigint unsigned not null,
 
+    CONSTRAINT user_game unique (user_id, game_id),
     primary key (user_id, game_id),
     foreign key (user_id) references users(id) ON DELETE CASCADE,
     foreign key (game_id) references game(id) ON DELETE CASCADE
@@ -83,3 +85,13 @@ CREATE TABLE friend_request (
     foreign key (user_id) references users(id) ON DELETE CASCADE,
     foreign key (friend_id) references users(id) ON DELETE CASCADE
 );
+
+CREATE TABLE vote_tag(
+    user_id bigint unsigned not null,
+    tag_id bigint unsigned not null,
+    game_id bigint unsigned not null,
+    CONSTRAINT user_tag_game unique (user_id, tag_id, game_id),
+    primary key (user_id, tag_id),
+    foreign key (user_id) references users(id) ON DELETE CASCADE,
+    foreign key (tag_id) references tag(id) ON DELETE CASCADE
+)
