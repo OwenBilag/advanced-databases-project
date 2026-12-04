@@ -78,7 +78,7 @@ CREATE TABLE friend_list (
 CREATE TABLE friend_request (
     user_id bigint unsigned not null,
     friend_id bigint unsigned not null,
-    request enum('active' , 'accepted','rejected') not null,
+    request enum('active' , 'accepted','rejected') not null default 'active',
 
     CONSTRAINT user_review unique (user_id, friend_id),
     primary key (user_id, friend_id),

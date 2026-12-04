@@ -1,11 +1,19 @@
 -- Add sample data for the database tables that you create in this file
 
-
---USERS
-INSERT INTO users(full_name, email, password, bio)
+-- USERS
+INSERT INTO users(full_name, email, password, bio, profile_picture, steam_wallet)
 VALUES
-    ('Gray Man', 'fakeemail@gmail.com', 'password', 'Having fun!'), ( 'James Murphy', 'james.murphy@example.com', 'password', 'Big fan of RPGs and open-world games.', 'pictures/james.png', 2500 ), ( 'Emily Johnson', 'emily.johnson@example.com', 'password', NULL, 'pictures/default.png', 0 ), ( 'Daniel Wilson', 'daniel.wilson@example.com', 'password', 'Competitive FPS player. Mostly playing Counter-Strike.', 'pictures/daniel.jpg', 1500 ), ( 'Sophie Taylor', 'sophie.taylor@example.com', 'password', NULL, 'pictures/default.png', 5000 ), ( 'Michael Brown', 'michael.brown@example.com', 'password', 'Minecraft enthusiast and occasional strategy gamer.', 'pictures/michael.png', 0 ), ( 'Olivia Davis', 'olivia.davis@example.com', 'password', NULL, 'pictures/default.png', 750 ), ( 'Jack Thompson', 'jack.thompson@example.com', 'password', 'Love indie games and discovering hidden gems.', 'pictures/jack.jpg', 3200 ), ( 'Isabella White', 'isabella.white@example.com', 'password', NULL, 'pictures/default.png', 0 ), ( 'Ryan Harris', 'ryan.harris@example.com', 'password', 'Mostly play racing games and simulation games.', 'pictures/ryan.png', 1200 ), ( 'Charlotte Martin', 'charlotte.martin@example.com', 'password', NULL, 'pictures/default.png', 0 );
-
+    ('Gray Man', 'fakeemail@gmail.com', 'password', 'Having fun!', 'pictures/default.png', 20.00),
+    ('James Murphy', 'james.murphy@example.com', 'password', 'Big fan of RPGs and open-world games.', 'pictures/james.png', 25.00),
+    ('Emily Johnson', 'emily.johnson@example.com', 'password', NULL, 'pictures/default.png', 12.50),
+    ('Daniel Wilson', 'daniel.wilson@example.com', 'password', 'Competitive FPS player. Mostly playing Counter-Strike.', 'pictures/daniel.jpg', 15.00),
+    ('Sophie Taylor', 'sophie.taylor@example.com', 'password', NULL, 'pictures/default.png', 30.00),
+    ('Michael Brown', 'michael.brown@example.com', 'password', 'Minecraft enthusiast and occasional strategy gamer.', 'pictures/michael.png', 10.00),
+    ('Olivia Davis', 'olivia.davis@example.com', 'password', NULL, 'pictures/default.png', 17.75),
+    ('Jack Thompson', 'jack.thompson@example.com', 'password', 'Love indie games and discovering hidden gems.', 'pictures/jack.jpg', 28.00),
+    ('Isabella White', 'isabella.white@example.com', 'password', NULL, 'pictures/default.png', 14.25),
+    ('Ryan Harris', 'ryan.harris@example.com', 'password', 'Mostly play racing games and simulation games.', 'pictures/ryan.png', 22.50),
+    ('Charlotte Martin', 'charlotte.martin@example.com', 'password', NULL, 'pictures/default.png', 19.99);
 
 --LIBRARY
 -- Gray Man (user 1): 16 games

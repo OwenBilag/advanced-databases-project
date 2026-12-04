@@ -22,7 +22,7 @@ begin
 end //
 
 --inserting funds into user steam wallet
-create procedure insert_funds(in user_id BIGINT, in funds int)
+create procedure insert_funds(in user_id BIGINT, in funds decimal(6, 2))
 begin
     start transaction;
         update users set steam_wallet = steam_wallet + funds where users.id = user_id;
@@ -30,32 +30,34 @@ begin
 end //
 
 --taking away funds from a users steam wallet NOTE: steam library is not kept as decimal so some simple maths needed to fix this
-create procedure remove_funds(in user_id BIGINT, in funds int)
+create procedure remove_funds(in user_id BIGINT, in funds decimal(6, 2))
 begin
     declare balance decimal(6, 2) unsigned;
 
     start transaction;
         select users.steam_wallet into balance from users where id = user_id for update;
 
-        if balance/100 < funds then rollback;
+        if balance < funds then rollback;
         signal sqlstate '45000' set message_text = 'You do not have enough in your steam wallet';
         end if;
 
-        update users set steam_wallet = steam_wallet - funds*100 where id = user_id;
+        update users set steam_wallet = steam_wallet - funds where id = user_id;
     commit;
 end
 
 --buying game
 create procedure purchase_game(in pg_user_id BIGINT, in pg_game_id bigint)
 begin
-    declare funds BIGINT;
+    declare funds decimal(6,2);
 
     select price into funds from game where game.id = pg_game_id;
-
+    IF EXISTS (SELECT 1 FROM library WHERE user_id = pg_user_id AND game_id = pg_game_id) THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'You already own this game';
+    END IF;
     call remove_funds(pg_user_id, funds);
 
-    INSERT INTO library(user_id, game_id, paid_price)
-        VALUES(pg_user_id, pg_game_id, funds);
+    INSERT INTO library(user_id, game_id, paid_price, purchase_time)
+        VALUES(pg_user_id, pg_game_id, funds, NOW());
 end //
 
 --removing a game from the wishlist after you buy the game
@@ -88,7 +90,7 @@ end
 create procedure play_start(in user int, in game int)
 begin
     UPDATE library set start_played = current_timestamp where user_id = user AND game_id = game;
-    UPDATE library set stop_played = 0 where user_id = user AND game_id = game;
+    UPDATE library set stop_played = current_timestamp where user_id = user AND game_id = game;
 end
 
 --play stop
@@ -119,7 +121,7 @@ create trigger add_vote
 after insert on vote_tag
 for each row
 begin
-    update game_tag set votes = votes + 1 where game_id = NEW.game_id;
+    update game_tag set votes = votes + 1 where game_id = NEW.game_id AND tag_id = NEW.tag_id;
 end 
 
 --a vote
@@ -163,18 +165,26 @@ begin
 end;
 
 --if a friend request gets deleted or accepted
-create trigger remove_request
-after update on friend_request
-for each row
+create procedure remove_request(in user1 bigint, in user2 bigint, in req VARCHAR(255))
 begin
-    if new.request = 'rejected' then
-        delete from friend_request where user_id = old.user_id AND friend_id = old.friend_id;
-    elseif old.request = 'accepted' then
-        delete from friend_request where user_id = old.user_id AND friend_id = old.friend_id;
+    declare user_check BIGINT;
+    if (req != 'rejected' AND req != 'accepted') then
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Not valid input';
+    end if;
+
+    select count(*) into user_check from friend_request where friend_request.user_id = user1 AND friend_id = user2;
+
+    if(user_check = 0) then
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Friend request not found';
+    end if;
+
+    delete FROM friend_request WHERE user_id = user1 AND friend_id = user2;
+
+    if (req = 'accepted') then
         insert into friend_list(user_id, user2_id)
             values
-                (old.user_id, old.friend_id),
-                (old.friend_id, old.user_id);
+                (user1, user2),
+                (user2, user1);
     end if;
 end;
 
@@ -188,12 +198,32 @@ end;
 --search game
 create procedure search_game(in game_title VARCHAR(500))
 begin
-    select * from game where game.title LIKE '%' game_title '%';
+    select * from game where game.title LIKE CONCAT('%', game_title, '%');
 end;
 
 --games by tags
 create procedure tag_search(in vs_tag varchar(500))
 begin
     select tag.name, game.title, game_tag.votes from tag join game_tag on tag.id = game_tag.tag_id join game on game_tag.game_id = game.id
-    where tag.name LIKE '%' vs_tag '%' order by votes desc;
+    where tag.name LIKE CONCAT('%', vs_tag ,'%') order by votes desc;
+end;
+
+--game stats
+create procedure game_stats(in gs_game INT, OUT gs_name VARCHAR(500), out user_count bigint, out review_count bigint, out review_perc varchar(10))
+begin
+    declare user_rec bigint;
+
+    select game.title into gs_name from game where game.id = gs_game;
+
+    select count(user_id) into user_count from library where game_id = gs_game group by gs_game;
+
+    select  count(id) into review_count from reviews where game_id = gs_game group by gs_game;
+
+    select count(id) into user_rec from reviews where game_id = gs_game and reccomend = 'liked';
+
+    if review_count = 0 then
+        set review_perc = '0%';
+    else
+        set review_perc = concat((user_rec / review_count)*100 , '%');
+    end if;
 end;
